@@ -6,6 +6,7 @@ import com.itcompany.tickets.model.Technician;
 import com.itcompany.tickets.model.Ticket;
 import com.itcompany.tickets.service.TicketSchedulingService;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,6 +50,7 @@ public class TicketController {
     }
 
     @PostMapping("/tickets")
+    @PreAuthorize("hasRole('ADMIN')")
     public String createTicket(
             @RequestParam String title,
             @RequestParam(required = false) String description,
@@ -68,6 +70,7 @@ public class TicketController {
     }
 
     @PostMapping("/technicians")
+    @PreAuthorize("hasRole('ADMIN')")
     public String addTechnician(
             @RequestParam String name,
             @RequestParam(defaultValue = "") String skills,
@@ -87,21 +90,25 @@ public class TicketController {
     }
 
     @PostMapping("/tickets/{id}/schedule")
+    @PreAuthorize("hasRole('ADMIN')")
     public String scheduleTicket(@PathVariable String id, RedirectAttributes redirectAttributes) {
         return performAction(() -> service.scheduleTicket(id), "Ticket scheduled.", redirectAttributes);
     }
 
     @PostMapping("/tickets/{id}/start")
+    @PreAuthorize("hasRole('ADMIN')")
     public String startTicket(@PathVariable String id, RedirectAttributes redirectAttributes) {
         return performAction(() -> service.startTicket(id), "Ticket started.", redirectAttributes);
     }
 
     @PostMapping("/tickets/{id}/resolve")
+    @PreAuthorize("hasRole('ADMIN')")
     public String resolveTicket(@PathVariable String id, RedirectAttributes redirectAttributes) {
         return performAction(() -> service.resolveTicket(id), "Ticket resolved.", redirectAttributes);
     }
 
     @PostMapping("/tickets/{id}/close")
+    @PreAuthorize("hasRole('ADMIN')")
     public String closeTicket(@PathVariable String id, RedirectAttributes redirectAttributes) {
         return performAction(() -> service.closeTicket(id), "Ticket closed.", redirectAttributes);
     }
