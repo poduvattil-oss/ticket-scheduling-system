@@ -23,11 +23,25 @@ public class TicketSchedulingService {
         this.technicianRepository = technicianRepository;
     }
 
+    public synchronized Technician addTechnician(String name, List<String> skills, int maxConcurrentTickets) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Technician name is required.");
         }
+        if (name.trim().length() > 100) {
+            throw new IllegalArgumentException("Technician name must be at most 100 characters.");
+        }
         if (maxConcurrentTickets <= 0) {
             throw new IllegalArgumentException("maxConcurrentTickets must be greater than 0.");
+        }
+        if (skills != null) {
+            for (String skill : skills) {
+                if (skill == null || skill.isBlank()) {
+                    throw new IllegalArgumentException("Skills must not contain blank entries.");
+                }
+                if (skill.length() > 100) {
+                    throw new IllegalArgumentException("Each skill must be at most 100 characters.");
+                }
+            }
         }
         Technician technician = new Technician(generateId("TECH"), name.trim(), new java.util.HashSet<>(skills), maxConcurrentTickets);
         return technicianRepository.save(technician);
@@ -42,6 +56,10 @@ public class TicketSchedulingService {
         validateRequired(title, "Title");
         validateRequired(category, "Category");
         validateRequired(requester, "Requester");
+        validateLength(title, "Title", 120);
+        validateLength(description, "Description", 2000);
+        validateLength(category, "Category", 100);
+        validateLength(requester, "Requester", 100);
         if (priority == null) {
             throw new IllegalArgumentException("Priority is required.");
         }
@@ -131,6 +149,12 @@ public class TicketSchedulingService {
     private void validateRequired(String value, String fieldName) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(fieldName + " is required.");
+        }
+    }
+
+    private void validateLength(String value, String fieldName, int maxLength) {
+        if (value != null && value.length() > maxLength) {
+            throw new IllegalArgumentException(fieldName + " must be at most " + maxLength + " characters.");
         }
     }
 
