@@ -35,11 +35,11 @@ public class Technician {
         return maxConcurrentTickets;
     }
 
-    public int getAssignedTickets() {
+    public synchronized int getAssignedTickets() {
         return assignedTickets;
     }
 
-    public boolean isAvailable() {
+    public synchronized boolean isAvailable() {
         return assignedTickets < maxConcurrentTickets;
     }
 
@@ -47,14 +47,14 @@ public class Technician {
         return skills.stream().anyMatch(skill -> skill.equalsIgnoreCase(category));
     }
 
-    public void assignTicket() {
+    public synchronized void assignTicket() {
         if (!isAvailable()) {
             throw new IllegalStateException("Technician " + name + " has no available capacity.");
         }
         assignedTickets++;
     }
 
-    public void releaseTicket() {
+    public synchronized void releaseTicket() {
         if (assignedTickets > 0) {
             assignedTickets--;
         }

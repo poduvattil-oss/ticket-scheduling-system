@@ -3,13 +3,13 @@ package com.itcompany.tickets.repository;
 import com.itcompany.tickets.model.Ticket;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class TicketRepository {
-    private final Map<String, Ticket> tickets = new LinkedHashMap<>();
+    private final Map<String, Ticket> tickets = new ConcurrentHashMap<>();
 
     public Ticket save(Ticket ticket) {
         tickets.put(ticket.getId(), ticket);

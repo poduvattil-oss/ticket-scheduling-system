@@ -23,7 +23,6 @@ public class TicketSchedulingService {
         this.technicianRepository = technicianRepository;
     }
 
-    public Technician addTechnician(String name, List<String> skills, int maxConcurrentTickets) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Technician name is required.");
         }
@@ -34,7 +33,7 @@ public class TicketSchedulingService {
         return technicianRepository.save(technician);
     }
 
-    public Ticket createTicket(String title,
+    public synchronized Ticket createTicket(String title,
                                String description,
                                String category,
                                String requester,
@@ -59,7 +58,7 @@ public class TicketSchedulingService {
         return ticketRepository.save(ticket);
     }
 
-    public Ticket scheduleTicket(String ticketId) {
+    public synchronized Ticket scheduleTicket(String ticketId) {
         Ticket ticket = getTicketOrThrow(ticketId);
         if (ticket.getStatus() != Status.OPEN) {
             throw new IllegalStateException("Only OPEN tickets can be scheduled.");
@@ -73,20 +72,20 @@ public class TicketSchedulingService {
         return ticket;
     }
 
-    public Ticket startTicket(String ticketId) {
+    public synchronized Ticket startTicket(String ticketId) {
         Ticket ticket = getTicketOrThrow(ticketId);
         ticket.markInProgress();
         return ticket;
     }
 
-    public Ticket resolveTicket(String ticketId) {
+    public synchronized Ticket resolveTicket(String ticketId) {
         Ticket ticket = getTicketOrThrow(ticketId);
         ticket.resolve();
         releaseTechnician(ticket.getAssignedTechnicianId());
         return ticket;
     }
 
-    public Ticket closeTicket(String ticketId) {
+    public synchronized Ticket closeTicket(String ticketId) {
         Ticket ticket = getTicketOrThrow(ticketId);
         ticket.close();
         return ticket;
